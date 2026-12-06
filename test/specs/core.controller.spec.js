@@ -2034,6 +2034,42 @@ describe('Chart', function() {
     });
   });
 
+  describe('animation pause', function() {
+    it('should not restart a paused animation on render or resize', function() {
+      const chart = acquireChart({
+        type: 'line',
+        data: {
+          labels: ['a', 'b', 'c'],
+          datasets: [{data: [3, 5, 2]}]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {duration: 1000}
+        }
+      }, {
+        canvas: {width: 250, height: 150}
+      });
+      const anims = Chart.animator._charts.get(chart);
+      const start = anims.start;
+
+      chart.pause();
+      chart.render();
+      expect(anims.start).toBe(start);
+
+      chart.resize(300, 200);
+      expect(chart.width).toBe(300);
+      expect(chart.height).toBe(200);
+      expect(anims.start).toBe(start);
+
+      chart.render();
+      expect(anims.start).toBe(start);
+
+      chart.resume();
+      releaseChart(chart);
+    });
+  });
+
   describe('controller.reset', function() {
     it('should reset the chart elements', function() {
       var chart = acquireChart({

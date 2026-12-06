@@ -64,6 +64,24 @@ myLineChart.stop();
 // => returns 'this' for chainability
 ```
 
+## .pause()
+
+Pauses the current animation at its current frame. While paused, the canvas is not redrawn by the animation loop. Call `.resume()` to continue from the paused frame.
+
+```javascript
+myLineChart.pause();
+// => returns 'this' for chainability
+```
+
+## .resume()
+
+Continues an animation paused by `.pause()`, from the frame at which it was paused.
+
+```javascript
+myLineChart.resume();
+// => returns 'this' for chainability
+```
+
 ## .resize(width?, height?)
 
 Use this to manually resize the canvas element. This is run each time the canvas container is resized, but you can call this method manually if you change the size of the canvas nodes container element.

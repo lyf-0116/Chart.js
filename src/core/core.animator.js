@@ -18,17 +18,39 @@ export class Animator {
   }
 
   /**
+	 * @internal
+	 */
+  _getTime(chart, date = Date.now()) {
+    const anims = this._charts.get(chart);
+    return anims && anims.paused ? anims.pauseStart : date;
+  }
+
+  /**
+	 * @private
+	 */
+  _updateRunning() {
+    let running = false;
+    this._charts.forEach((anims) => {
+      if (anims.running && anims.items.length) {
+        running = true;
+      }
+    });
+    this._running = running;
+  }
+
+  /**
 	 * @private
 	 */
   _notify(chart, anims, date, type) {
     const callbacks = anims.listeners[type];
-    const numSteps = anims.duration;
+    const numSteps = anims.duration || 0;
+    const elapsed = anims.start === undefined ? 0 : date - anims.start;
 
     callbacks.forEach(fn => fn({
       chart,
       initial: anims.initial,
       numSteps,
-      currentStep: Math.min(date - anims.start, numSteps)
+      currentStep: Math.max(0, Math.min(elapsed, numSteps))
     }));
   }
 
@@ -116,6 +138,7 @@ export class Animator {
       anims = {
         running: false,
         initial: true,
+        paused: false,
         items: [],
         listeners: {
           complete: [],
@@ -145,7 +168,16 @@ export class Animator {
     if (!items || !items.length) {
       return;
     }
-    this._getAnims(chart).items.push(...items);
+    const anims = this._getAnims(chart);
+    if (anims.paused) {
+      const date = anims.pauseStart;
+      items.forEach((item) => {
+        if (typeof item._delay === 'number') {
+          item._start = date + item._delay;
+        }
+      });
+    }
+    anims.items.push(...items);
   }
 
   /**
@@ -162,11 +194,17 @@ export class Animator {
 	 */
   start(chart) {
     const anims = this._charts.get(chart);
-    if (!anims) {
+    if (!anims || anims.running || anims.paused || !anims.items.length) {
       return;
     }
+    const date = Date.now();
     anims.running = true;
-    anims.start = Date.now();
+    anims.start = date;
+    anims.items.forEach((item) => {
+      if (typeof item._delay === 'number') {
+        item._start = date + item._delay;
+      }
+    });
     anims.duration = anims.items.reduce((acc, cur) => Math.max(acc, cur._duration), 0);
     this._refresh();
   }
@@ -180,6 +218,74 @@ export class Animator {
       return false;
     }
     return true;
+  }
+
+  paused(chart) {
+    const anims = this._charts.get(chart);
+    return !!anims && anims.paused && !!anims.items.length;
+  }
+
+  /**
+	 * Pause all running animations for the chart, or for every chart when no chart is given.
+	 * @param {Chart} [chart]
+	 * @param {number} [date]
+	 */
+  pause(chart, date = Date.now()) {
+    const pauseChart = (anims) => {
+      if (!anims || anims.paused || !anims.items.length) {
+        return;
+      }
+      anims.paused = true;
+      anims.pauseStart = date;
+      anims.running = false;
+    };
+
+    if (chart) {
+      pauseChart(this._charts.get(chart));
+    } else {
+      this._charts.forEach(pauseChart);
+    }
+    this._updateRunning();
+  }
+
+  /**
+	 * Resume animations paused by `pause`.
+	 * @param {Chart} [chart]
+	 * @param {number} [date]
+	 */
+  resume(chart, date = Date.now()) {
+    const resumeChart = (anims) => {
+      if (!anims || !anims.paused) {
+        return;
+      }
+      const pausedFor = Math.max(0, date - anims.pauseStart);
+      if (anims.start !== undefined) {
+        anims.start += pausedFor;
+        anims.items.forEach((item) => {
+          item._start += pausedFor;
+        });
+      } else {
+        anims.start = date;
+        anims.items.forEach((item) => {
+          if (typeof item._delay === 'number') {
+            item._start = date + item._delay;
+          }
+        });
+      }
+      anims.paused = false;
+      anims.pauseStart = undefined;
+      anims.running = !!anims.items.length;
+    };
+
+    if (chart) {
+      resumeChart(this._charts.get(chart));
+    } else {
+      this._charts.forEach(resumeChart);
+    }
+    this._updateRunning();
+    if (this._running) {
+      this._refresh();
+    }
   }
 
   /**
@@ -198,7 +304,11 @@ export class Animator {
       items[i].cancel();
     }
     anims.items = [];
+    anims.running = false;
+    anims.paused = false;
+    anims.pauseStart = undefined;
     this._notify(chart, anims, Date.now(), 'complete');
+    this._updateRunning();
   }
 
   /**

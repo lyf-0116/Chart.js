@@ -266,13 +266,23 @@ class Chart {
     return this;
   }
 
+  pause() {
+    animator.pause(this);
+    return this;
+  }
+
+  resume() {
+    animator.resume(this);
+    return this;
+  }
+
   /**
 	 * Resize the chart to its container or to explicit dimensions.
 	 * @param {number} [width]
 	 * @param {number} [height]
 	 */
   resize(width, height) {
-    if (!animator.running(this)) {
+    if (!animator.running(this) || animator.paused(this)) {
       this._resize(width, height);
     } else {
       this._resizeBeforeDraw = {width, height};
@@ -765,7 +775,7 @@ class Chart {
     }
 
     if (animator.has(this)) {
-      if (this.attached && !animator.running(this)) {
+      if (this.attached && !animator.running(this) && !animator.paused(this)) {
         animator.start(this);
       }
     } else {

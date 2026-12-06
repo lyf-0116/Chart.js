@@ -529,6 +529,8 @@ class Chart<TType extends ChartType = ChartType, TData = DefaultDataPoint<TType>
     // (undocumented)
     static readonly overrides: Overrides;
     // (undocumented)
+    pause(): this;
+    // (undocumented)
     readonly platform: BasePlatform;
     // (undocumented)
     static register(...items: ChartComponentLike[]): void;
@@ -540,6 +542,8 @@ class Chart<TType extends ChartType = ChartType, TData = DefaultDataPoint<TType>
     reset(): void;
     // (undocumented)
     resize(width?: number, height?: number): void;
+    // (undocumented)
+    resume(): this;
     // (undocumented)
     readonly scales: {
         [key: string]: Scale;
@@ -685,6 +689,8 @@ class Chart_2 {
     // (undocumented)
     static overrides: any;
     // (undocumented)
+    pause(): Chart_2;
+    // (undocumented)
     platform: any;
     // (undocumented)
     _plugins: PluginService;
@@ -710,6 +716,8 @@ class Chart_2 {
         detach?: Function;
         resize?: Function;
     };
+    // (undocumented)
+    resume(): Chart_2;
     // (undocumented)
     scales: {};
     setActiveElements(activeElements: any[]): void;

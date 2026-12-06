@@ -23,6 +23,9 @@ export declare class Animator {
   has(chart: Chart): boolean;
   start(chart: Chart): void;
   running(chart: Chart): boolean;
+  paused(chart: Chart): boolean;
+  pause(chart?: Chart, date?: number): void;
+  resume(chart?: Chart, date?: number): void;
   stop(chart: Chart): void;
   remove(chart: Chart): boolean;
 }

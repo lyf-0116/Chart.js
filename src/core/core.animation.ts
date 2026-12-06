@@ -30,6 +30,8 @@ export default class Animation {
   /** @internal */
   declare _start: number;
   /** @internal */
+  declare _delay: number;
+  /** @internal */
   declare _duration: number;
   /** @internal */
   declare _total: number;
@@ -54,7 +56,8 @@ export default class Animation {
     this._active = true;
     this._fn = cfg.fn || interpolators[cfg.type || typeof from];
     this._easing = effects[cfg.easing] || effects.linear;
-    this._start = Math.floor(Date.now() + (cfg.delay || 0));
+    this._delay = Math.floor(cfg.delay || 0);
+    this._start = Math.floor(Date.now() + this._delay);
     this._duration = this._total = Math.floor(cfg.duration);
     this._loop = !!cfg.loop;
     this._target = target;
@@ -73,7 +76,7 @@ export default class Animation {
       this._notify(false);
 
       const currentValue = this._target[this._prop];
-      const elapsed = date - this._start;
+      const elapsed = Math.max(0, date - this._start);
       const remain = this._duration - elapsed;
       this._start = date;
       this._duration = Math.floor(Math.max(remain, cfg.duration));

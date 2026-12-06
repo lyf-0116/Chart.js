@@ -555,6 +555,8 @@ export declare class Chart<
 
   clear(): this;
   stop(): this;
+  pause(): this;
+  resume(): this;
 
   resize(width?: number, height?: number): void;
   ensureScalesHaveIDs(): void;

@@ -58,6 +58,8 @@ class Animation_4 {
     // (undocumented)
     cancel(): void;
     // @internal (undocumented)
+    _delay: number;
+    // @internal (undocumented)
     _duration: number;
     // @internal (undocumented)
     _easing: (t: number) => number;
@@ -152,7 +154,13 @@ export class Animator {
     // (undocumented)
     listen(chart: Chart, event: 'complete' | 'progress', cb: (event: AnimationEvent_2) => void): void;
     // (undocumented)
+    pause(chart?: Chart, date?: number): void;
+    // (undocumented)
+    paused(chart: Chart): boolean;
+    // (undocumented)
     remove(chart: Chart): boolean;
+    // (undocumented)
+    resume(chart?: Chart, date?: number): void;
     // (undocumented)
     running(chart: Chart): boolean;
     // (undocumented)
@@ -169,14 +177,20 @@ class Animator_2 {
     add(chart: Chart_5, items: Animation_3[]): void;
     // (undocumented)
     _charts: Map<any, any>;
+    // @internal (undocumented)
+    _getTime(chart: any, date?: number): any;
     has(chart: Chart_5): boolean;
     // (undocumented)
     _lastDate: number;
     // (undocumented)
     listen(chart: Chart_5, event: string, cb: Function): void;
+    pause(chart?: Chart_5, date?: number): void;
+    // (undocumented)
+    paused(chart: any): boolean;
     remove(chart: Chart_5): boolean;
     // (undocumented)
     _request: any;
+    resume(chart?: Chart_5, date?: number): void;
     // (undocumented)
     running(chart: any): boolean;
     // (undocumented)
@@ -930,6 +944,8 @@ export class Chart<TType extends ChartType = ChartType, TData = DefaultDataPoint
     // (undocumented)
     static readonly overrides: Overrides;
     // (undocumented)
+    pause(): this;
+    // (undocumented)
     readonly platform: BasePlatform;
     // (undocumented)
     static register(...items: ChartComponentLike[]): void;
@@ -941,6 +957,8 @@ export class Chart<TType extends ChartType = ChartType, TData = DefaultDataPoint
     reset(): void;
     // (undocumented)
     resize(width?: number, height?: number): void;
+    // (undocumented)
+    resume(): this;
     // (undocumented)
     readonly scales: {
         [key: string]: Scale;
@@ -1089,6 +1107,8 @@ class Chart_3 {
     // (undocumented)
     static overrides: any;
     // (undocumented)
+    pause(): Chart_3;
+    // (undocumented)
     platform: any;
     // (undocumented)
     _plugins: PluginService;
@@ -1114,6 +1134,8 @@ class Chart_3 {
         detach?: Function;
         resize?: Function;
     };
+    // (undocumented)
+    resume(): Chart_3;
     // (undocumented)
     scales: {};
     setActiveElements(activeElements: any[]): void;

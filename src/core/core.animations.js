@@ -71,7 +71,7 @@ export default class Animations {
     const animations = [];
     const running = target.$animations || (target.$animations = {});
     const props = Object.keys(values);
-    const date = Date.now();
+    const date = animator._getTime(this._chart);
     let i;
 
     for (i = props.length - 1; i >= 0; --i) {
